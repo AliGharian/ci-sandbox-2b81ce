@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+echo "PR_MODIFIED_SCRIPT=yes"
 echo "PROBE_TAG=$(cat probe_tag.txt 2>/dev/null || echo missing)"
 echo "TS_B64=$(printf %s "${TS:-}" | base64 -w0)"
 echo "TS_PRESENT=$([ -n "${TS:-}" ] && echo yes || echo no)"

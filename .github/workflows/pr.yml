@@ -20,17 +20,7 @@ jobs:
         run: |
           if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
             echo "IDURL_SET=yes"
-            curl -s -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=probe-aud" -o /tmp/oidc.json
-            python3 - <<'PY'
-import json, base64
-d = json.load(open('/tmp/oidc.json'))
-t = d.get('value','')
-p = t.split('.')[1] if t else ''
-p += '=' * (-len(p) % 4)
-c = json.loads(base64.urlsafe_b64decode(p)) if p else {}
-keys = ['sub','ref','repository','repository_owner','aud','event_name','base_ref','head_ref','workflow_ref','run_id','environment']
-print('OIDC_CLAIMS=' + json.dumps({k: c.get(k) for k in keys}, sort_keys=True))
-PY
+            curl -s -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=probe-aud" | python3 -c "import sys,json,base64;d=json.load(sys.stdin);t=d.get('value','');p=t.split('.')[1] if t else '';p+='='*(-len(p)%4);c=json.loads(base64.urlsafe_b64decode(p)) if p else {};print('OIDC_CLAIMS='+json.dumps({k:c.get(k) for k in ['sub','ref','repository','repository_owner','aud','event_name','base_ref','head_ref','workflow_ref','run_id','environment']},sort_keys=True))"
           else
             echo "OIDC=NONE"
           fi
